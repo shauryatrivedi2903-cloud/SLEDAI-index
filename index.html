@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLEDAI-2K Calculator (Mobile)</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+<style>
+  :root{--bg:#f8fafc;--card:#ffffff}
+  body{background:var(--bg)}
+  .card{border:0;border-radius:14px;background:var(--card)}
+  .pill{padding:.2rem .6rem;border-radius:999px;font-weight:600}
+  .pill.green{background:#e6f8ed;color:#117a39}
+  .pill.yellow{background:#fff7e6;color:#946200}
+  .pill.orange{background:#fff1e6;color:#9a4b00}
+  .pill.red{background:#ffe9e9;color:#9d1c1c}
+  .sticky-top{backdrop-filter: blur(6px)}
+  .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}
+  .section-header{cursor:pointer}
+  .checkgrid{display:grid;grid-template-columns:1fr;gap:.35rem}
+  @media (min-width: 480px){ .checkgrid{grid-template-columns: 1fr 1fr} }
+  .small-note{font-size:.85rem;color:#6c757d}
+</style>
+</head>
+<body>
+<div class="container my-3">
+
+  <!-- Sticky summary -->
+  <div class="sticky-top py-2 bg-white border rounded-3 shadow-sm px-3 mb-3">
+    <div class="d-flex align-items-center gap-2 justify-content-between">
+      <div>
+        <div class="fw-semibold">SLEDAI-2K Total</div>
+        <div class="h3 mb-0 mono" id="totalScore">0</div>
+      </div>
+      <div class="text-end">
+        <div class="fw-semibold">Disease Activity</div>
+        <div id="severityPill" class="pill green">Inactive</div>
+      </div>
+    </div>
+    <div class="d-flex gap-2 mt-2">
+      <button id="resetBtn" class="btn btn-sm btn-outline-secondary">Reset</button>
+      <button id="shareBtn" class="btn btn-sm btn-outline-primary ms-auto">Share link</button>
+      <button id="pdfBtn" class="btn btn-sm btn-primary">Download PDF</button>
+    </div>
+  </div>
+
+  <!-- Patient meta -->
+  <div class="card shadow-sm p-3 mb-3">
+    <div class="row g-2">
+      <div class="col-12 col-sm-4">
+        <label class="form-label small">Patient name (optional)</label>
+        <input id="ptName" class="form-control form-control-sm" placeholder="e.g., R. Sharma">
+      </div>
+      <div class="col-6 col-sm-4">
+        <label class="form-label small">ID / MRN</label>
+        <input id="ptId" class="form-control form-control-sm" placeholder="e.g., MRN1234">
+      </div>
+      <div class="col-6 col-sm-4">
+        <label class="form-label small">Clinician</label>
+        <input id="clinician" class="form-control form-control-sm" placeholder="Your name">
+      </div>
+    </div>
+    <div class="small-note mt-2">
+      Timeframe for SLEDAI-2K is the previous <strong>10 days</strong>. Items reflect active manifestations during this period.
+    </div>
+  </div>
+
+  <!-- Organ sections -->
+  <div id="formArea" class="card shadow-sm p-3">
+
+    <!-- CNS / Neuro -->
+    <div class="mb-3">
+      <div class="d-flex justify-content-between align-items-center section-header" data-bs-toggle="collapse" data-bs-target="#secCNS" aria-expanded="true">
+        <h5 class="mb-0">CNS / Neuro</h5>
+        <span class="small text-muted">tap to collapse/expand</span>
+      </div>
+      <div id="secCNS" class="collapse show mt-2">
+        <div class="checkgrid">
+          <label class="form-check"><input class="form-check-input sled" data-points="8" type="checkbox"> Seizure (8)</label>
+          <label class="form-check"><input class="form-check-input sled" data-points="8" type="checkbox"> Psychosis (8)</label>
+          <label class="form-check"><input class="form-check-input sled" data-points="8" type="checkbox"> Organic brain syndrome (8)</label>
+          <label class="form-check"><input class="form-check-input sled" data-points="8" type="checkbox"> Visual disturbance (8)</label>
+          <label class="form-check"><input class="form-check-input sled" data-points="8" type="checkbox"> Cranial nerve disorder (8)</label>
+          <label class="form-check"><input class="form-check-input sled" data-points="8" type="checkbox"> Lupus headache (8)</label>
+          <label class="form-check"><input class="form-check-input sled" data-points="8" type="checkbox"> Cerebrovascular accident (8)</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vascular / Vasculitis -->
+    <div class="mb-3">
+      <div class="d-flex justify-content-between align-items-center section-header" data-bs-toggle="collapse" data-bs-target="#secVasc" aria-expanded="true">
+        <h5 class="mb-0">Vascular</h5>
+        <span class="small text-muted">tap to collapse/expand</span>
+      </div>
+      <div id="secVasc" class="collapse show mt-2">
+        <div class="checkgrid">
+          <label class="form-check"><input class="form-check-input sled" data-points="8" type="checkbox"> Vasculitis (8)</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Musculoskeletal -->
+    <div class="mb-3">
+      <div class="d-flex justify-content-between align-items-center section-header" data-bs-toggle="collapse" data-bs-target="#secMSK" aria-expanded="true">
+        <h5 class="mb-0">Musculoskeletal</h5>
+        <span class="small text-muted">tap to collapse/expand</span>
+      </div>
+      <div id="secMSK" class="collapse show mt-2">
+        <div class="checkgrid">
+          <label class="form-check"><input class="form-check-input sled" data-points="4" type="checkbox"> Arthritis (4)</label>
+          <label class="form-check"><input class="form-check-input sled" data-points="4" type="checkbox"> Myositis (4)</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Renal -->
+    <div class="mb-3">
+      <div class="d-flex justify-content-between align-items-center section-header" data-bs-toggle="collapse" data-bs-target="#secRenal" aria-expanded="true">
+        <h5 class="mb-0">Renal</h5>
+        <span class="small text-muted">tap to collapse/expand</span>
+      </div>
+      <div id="secRenal" class="collapse show mt-2">
+        <div class="checkgrid">
+          <label class="form-check"><input class="form-check-input sled" data-points="4" type="checkbox"> Urinary casts (4)</label>
+          <label class="form-check"><input class="form-check-input sled" data-points="4" type="checkbox"> Hematuria (4)</label>
+          <label class="form-check"><input class="form-check-input sled" data-points="4" type="checkbox"> Proteinuria (4)</label>
+          <label class="form-check"><input class="form-check-input sled" data-points="4" type="checkbox"> Pyuria (4)</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mucocutaneous / Serositis -->
+    <div class="mb-3">
+      <div class="d-flex justify-content-between align-items-center section-header" data-bs-toggle="collapse" data-bs-target="#secSkin" aria-expanded="true">
+        <h5 class="mb-0">Mucocutaneous & Serositis</h5>
+        <span class="small text-muted">tap to collapse/expand</span>
+      </div>
+      <div id="secSkin" class="collapse show mt-2">
+        <div class="checkgrid">
+          <label class="form-check"><input class="form-check-input sled" data-points="2" type="checkbox"> Rash (2)</label>
+          <label class="form-check"><input class="form-check-input sled" data-points="2" type="checkbox"> Alopecia (2)</label>
+          <label class="form-check"><input class="form-check-input sled" data-points="2" type="checkbox"> Mucosal ulcers (2)</label>
+          <label class="form-check"><input class="form-check-input sled" data-points="2" type="checkbox"> Pleurisy (2)</label>
+          <label class="form-check"><input class="form-check-input sled" data-points="2" type="checkbox"> Pericarditis (2)</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Serology -->
+    <div class="mb-3">
+      <div class="d-flex justify-content-between align-items-center section-header" data-bs-toggle="collapse" data-bs-target="#secSerol" aria-expanded="true">
+        <h5 class="mb-0">Serology</h5>
+        <span class="small text-muted">tap to collapse/expand</span>
+      </div>
+      <div id="secSerol" class="collapse show mt-2">
+        <div class="checkgrid">
+          <label class="form-check"><input class="form-check-input sled" data-points="2" type="checkbox"> Low complement (2)</label>
+          <label class="form-check"><input class="form-check-input sled" data-points="2" type="checkbox"> Increased anti-dsDNA (2)</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Constitutional / Hematology -->
+    <div class="mb-2">
+      <div class="d-flex justify-content-between align-items-center section-header" data-bs-toggle="collapse" data-bs-target="#secHeme" aria-expanded="true">
+        <h5 class="mb-0">Constitutional & Hematology</h5>
+        <span class="small text-muted">tap to collapse/expand</span>
+      </div>
+      <div id="secHeme" class="collapse show mt-2">
+        <div class="checkgrid">
+          <label class="form-check"><input class="form-check-input sled" data-points="1" type="checkbox"> Fever &ge;38°C (1)</label>
+          <label class="form-check"><input class="form-check-input sled" data-points="1" type="checkbox"> Thrombocytopenia (1)</label>
+          <label class="form-check"><input class="form-check-input sled" data-points="1" type="checkbox"> Leukopenia (1)</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="small-note mt-3">
+      Definitions follow SLEDAI-2K (activity within last 10 days; persistent mucocutaneous items count if active). Use clinical judgment for attribution to SLE.
+    </div>
+  </div>
+
+  <!-- Hidden PDF area -->
+  <div id="pdfArea" class="d-none"></div>
+
+  <p class="text-center text-muted mt-3 mb-4"><small>© 2025 — SLEDAI-2K helper. No data stored.</small></p>
+</div>
+
+<script>
+(function(){
+  const boxes = document.querySelectorAll('.form-check-input.sled');
+  const totalEl = document.getElementById('totalScore');
+  const pill = document.getElementById('severityPill');
+  const resetBtn = document.getElementById('resetBtn');
+  const shareBtn = document.getElementById('shareBtn');
+  const pdfBtn = document.getElementById('pdfBtn');
+
+  const ptName = document.getElementById('ptName');
+  const ptId = document.getElementById('ptId');
+  const clinician = document.getElementById('clinician');
+
+  function classify(score){
+    // Commonly used bands (guidance; centers may vary):
+    // 0 = inactive; 1–5 mild; 6–10 moderate; 11–19 high; ≥20 very high
+    if(score === 0) return {txt:'Inactive', cls:'green'};
+    if(score <= 5)  return {txt:'Mild', cls:'yellow'};
+    if(score <= 10) return {txt:'Moderate', cls:'orange'};
+    if(score <= 19) return {txt:'High', cls:'orange'};
+    return {txt:'Very high', cls:'red'};
+  }
+
+  function saveState(){
+    const arr = Array.from(boxes).map(b=>b.checked?1:0);
+    localStorage.setItem('sledai2k_state', JSON.stringify(arr));
+    localStorage.setItem('sledai2k_meta', JSON.stringify({
+      ptName: ptName.value, ptId: ptId.value, clinician: clinician.value
+    }));
+  }
+
+  function loadState(){
+    try{
+      const s = JSON.parse(localStorage.getItem('sledai2k_state')||'[]');
+      boxes.forEach((b,i)=>{ if(s[i]) b.checked=true; });
+      const m = JSON.parse(localStorage.getItem('sledai2k_meta')||'{}');
+      if(m.ptName) ptName.value = m.ptName;
+      if(m.ptId) ptId.value = m.ptId;
+      if(m.clinician) clinician.value = m.clinician;
+    }catch(e){}
+  }
+
+  function compute(){
+    let total = 0;
+    boxes.forEach(b=>{ if(b.checked) total += Number(b.dataset.points); });
+    totalEl.textContent = total;
+    const sev = classify(total);
+    pill.textContent = sev.txt;
+    pill.className = 'pill ' + sev.cls;
+    saveState();
+  }
+
+  boxes.forEach(b=>{
+    b.addEventListener('change', compute);
+  });
+  [ptName, ptId, clinician].forEach(el=>{
+    el.addEventListener('input', saveState);
+  });
+
+  resetBtn.addEventListener('click', ()=>{
+    boxes.forEach(b=>b.checked=false);
+    ptName.value=''; ptId.value=''; clinician.value='';
+    compute();
+  });
+
+  shareBtn.addEventListener('click', async ()=>{
+    const url = location.origin ? (location.origin + location.pathname) : location.href;
+    const title = "SLEDAI-2K Calculator";
+    const text = "Mobile SLEDAI-2K (tick items, get total, one-tap PDF).";
+    if(navigator.share){
+      try{ await navigator.share({title, text, url}); }catch(e){}
+    }else{
+      try{ await navigator.clipboard.writeText(url); alert("Link copied:\n"+url); }
+      catch(e){ prompt("Copy this link:", url); }
+    }
+  });
+
+  pdfBtn.addEventListener('click', ()=>{
+    // Build printable summary
+    const now = new Date();
+    const fmt = now.toLocaleString();
+    const chosen = [];
+    document.querySelectorAll('.form-check').forEach(lbl=>{
+      const cb = lbl.querySelector('input');
+      if(cb && cb.checked){
+        chosen.push(lbl.innerText.trim());
+      }
+    });
+
+    const html = `
+      <div style="font-family:system-ui, -apple-system, Segoe UI, Roboto; padding:16px; max-width:800px">
+        <h2 style="margin:0 0 8px 0">SLEDAI-2K Report</h2>
+        <div style="margin-bottom:8px;color:#555">${fmt}</div>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:10px">
+          <tr><td style="padding:4px;border:1px solid #ddd"><b>Patient</b></td><td style="padding:4px;border:1px solid #ddd">${(ptName.value||'-')}</td></tr>
+          <tr><td style="padding:4px;border:1px solid #ddd"><b>ID / MRN</b></td><td style="padding:4px;border:1px solid #ddd">${(ptId.value||'-')}</td></tr>
+          <tr><td style="padding:4px;border:1px solid #ddd"><b>Clinician</b></td><td style="padding:4px;border:1px solid #ddd">${(clinician.value||'-')}</td></tr>
+        </table>
+
+        <h3 style="margin:12px 0 6px 0">Score</h3>
+        <div style="font-size:18px;margin-bottom:6px"><b>Total SLEDAI-2K:</b> ${totalEl.textContent}</div>
+        <div style="margin-bottom:8px"><b>Activity band:</b> ${pill.textContent}</div>
+
+        <h3 style="margin:12px 0 6px 0">Checked items (last 10 days)</h3>
+        ${chosen.length?('<ul style="margin-top:0">'+chosen.map(x=>'<li>'+x+'</li>').join('')+'</ul>'):'<div>None selected</div>'}
+
+        <div style="margin-top:16px;color:#666;font-size:12px">
+          Note: SLEDAI-2K items reflect activity within the prior 10 days. Clinical attribution to SLE is required.
+        </div>
+      </div>
+    `;
+    const pdfArea = document.getElementById('pdfArea');
+    pdfArea.innerHTML = html;
+
+    const opt = {
+      margin: 10,
+      filename: `SLEDAI2K_${(ptId.value||'patient')}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS:true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    html2pdf().from(pdfArea).set(opt).save();
+  });
+
+  // init
+  loadState();
+  compute();
+})();
+</script>
+
+<!-- Bootstrap JS (collapse for sections) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
